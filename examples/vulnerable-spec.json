@@ -1,0 +1,73 @@
+{
+  "name": "example-vulnerable-game",
+  "economy": {
+    "startingBalance": {
+      "Coins": 500
+    }
+  },
+  "invariants": [
+    {
+      "type": "no-negative-currency",
+      "currency": "Coins"
+    },
+    {
+      "type": "no-duplication"
+    },
+    {
+      "type": "rate-limit",
+      "maxCallsPerMinute": 60
+    }
+  ],
+  "remotes": [
+    {
+      "name": "ClaimReward",
+      "type": "RemoteEvent",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "min": 1,
+          "max": 50,
+          "integer": true
+        }
+      ],
+      "handler": {
+        "effect": "grantCurrency",
+        "currency": "Coins",
+        "amountArg": "amount",
+        "validatesTypes": false,
+        "validatesRange": false,
+        "validatesFinite": false,
+        "rateLimitPerMinute": null,
+        "idempotent": false
+      }
+    },
+    {
+      "name": "BuyItem",
+      "type": "RemoteEvent",
+      "args": [
+        {
+          "name": "itemId",
+          "type": "string",
+          "enum": [
+            "sword",
+            "shield"
+          ],
+          "maxLength": 32
+        }
+      ],
+      "handler": {
+        "effect": "purchase",
+        "currency": "Coins",
+        "price": 100,
+        "grantsItem": "itemId",
+        "validatesTypes": true,
+        "validatesRange": true,
+        "validatesFinite": true,
+        "checksBalance": true,
+        "rateLimitPerMinute": 30,
+        "idempotent": true
+      }
+    }
+  ]
+}
